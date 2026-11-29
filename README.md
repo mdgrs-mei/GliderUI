@@ -1,5 +1,7 @@
 <div align="center">
 
+<img width="240" alt="gliderui_color" src="https://github.com/user-attachments/assets/5e771b8c-6072-4514-90e0-0efc32cb11e8" />
+
 # GliderUI
 
 [![GitHub license](https://img.shields.io/github/license/mdgrs-mei/GliderUI)](https://github.com/mdgrs-mei/GliderUI/blob/main/LICENSE)
