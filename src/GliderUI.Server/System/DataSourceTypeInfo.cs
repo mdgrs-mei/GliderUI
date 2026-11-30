@@ -140,6 +140,10 @@ internal sealed class DataSourceTypeInfo : TypeInfo
 
     protected override PropertyInfo? GetPropertyImpl(string name, BindingFlags bindingAttr, Binder? binder, Type? returnType, Type[]? types, ParameterModifier[]? modifiers)
     {
+        // This is called from the binding engine with a name that XAML requests (bind name).
+        // The binding engine uses the name in a PropertyInfo to handle PropertyChanged events rather than using the bind name.
+        // So, always store uppercase names to make binding case-insensitive.
+
         string upperName = name.ToUpperInvariant();
 
         if (_dynamicProperties.TryGetValue(upperName, out PropertyInfo? propertyInfo))
@@ -148,7 +152,10 @@ internal sealed class DataSourceTypeInfo : TypeInfo
         }
         else
         {
-            return null;
+            // Return a placeholder PropertyInfo so that we can bind it later when the property is set.
+            DataSourcePropertyInfo newPropertyInfo = new(upperName, typeof(object));
+            _dynamicProperties.Add(upperName, newPropertyInfo);
+            return newPropertyInfo;
         }
     }
 
