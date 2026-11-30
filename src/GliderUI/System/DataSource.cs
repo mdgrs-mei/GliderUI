@@ -9,14 +9,13 @@ namespace GliderUI;
 public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUIObject
 #pragma warning restore CA1710
 {
-    private readonly HashSet<string> _memberNames = [];
-    private readonly HashSet<string> _originalMemberNames = [];
+    private readonly HashSet<string> _memberNames = new(StringComparer.OrdinalIgnoreCase);
 
     public ObjectId GliderUIObjectId { get; protected set; } = new();
 
     public ICollection<string> Keys
     {
-        get => [.. _originalMemberNames];
+        get => [.. _memberNames];
     }
 
     public ICollection<object?> Values
@@ -48,8 +47,7 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
         get
         {
             ArgumentNullException.ThrowIfNull(key);
-            _ = TryGetMemberWithOriginalName(key, out object? value);
-            return value;
+            return GetMember(key);
         }
         set => SetMember(key, value);
     }
@@ -68,33 +66,24 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
 
         foreach (DictionaryEntry keyValue in hashtable)
         {
-            SetMemberWithOriginalName((string)keyValue.Key, keyValue.Value);
+            SetMember((string)keyValue.Key, keyValue.Value);
         }
     }
 
     public override IEnumerable<string> GetDynamicMemberNames()
     {
-        return _originalMemberNames.AsEnumerable();
+        return _memberNames.AsEnumerable();
     }
 
     public override bool TryGetMember(
         GetMemberBinder binder, out object? result)
     {
         ArgumentNullException.ThrowIfNull(binder);
-        return TryGetMemberWithOriginalName(binder.Name, out result);
+        return TryGetMember(binder.Name, out result);
     }
 
-    public override bool TrySetMember(
-        SetMemberBinder binder, object? value)
+    private bool TryGetMember(string memberName, out object? value)
     {
-        ArgumentNullException.ThrowIfNull(binder);
-        SetMemberWithOriginalName(binder.Name, value);
-        return true;
-    }
-
-    private bool TryGetMemberWithOriginalName(string originalMemberName, out object? value)
-    {
-        string memberName = originalMemberName.ToUpperInvariant();
         if (_memberNames.Contains(memberName))
         {
             value = GetMember(memberName);
@@ -105,6 +94,14 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
             value = null;
             return false;
         }
+    }
+
+    public override bool TrySetMember(
+        SetMemberBinder binder, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(binder);
+        SetMember(binder.Name, value);
+        return true;
     }
 
     private object? GetMember(string memberName)
@@ -118,16 +115,10 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
         return result;
     }
 
-    private void SetMemberWithOriginalName(string originalMemberName, object? value)
-    {
-        string memberName = originalMemberName.ToUpperInvariant();
-        _ = _memberNames.Add(memberName);
-        _ = _originalMemberNames.Add(originalMemberName);
-        SetMember(memberName, value);
-    }
-
     private void SetMember(string memberName, object? value)
     {
+        _ = _memberNames.Add(memberName);
+
         CommandClient.Get().InvokeMethod(
             GliderUIObjectId,
             "GliderUI.Server.DataSource, GliderUI.Server",
@@ -145,15 +136,13 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
             throw new ArgumentException($"An element with the key '{key}' already exists in the DataSource.");
         }
 
-        SetMemberWithOriginalName(key, value);
+        SetMember(key, value);
     }
 
     public bool ContainsKey(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-
-        string memberName = key.ToUpperInvariant();
-        return _memberNames.Contains(memberName);
+        return _memberNames.Contains(key);
     }
 
     public bool Remove(string key)
@@ -164,7 +153,7 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
     public bool TryGetValue(string key, [MaybeNullWhen(false)] out object? value)
     {
         ArgumentNullException.ThrowIfNull(key);
-        return TryGetMemberWithOriginalName(key, out value);
+        return TryGetMember(key, out value);
     }
 
     public void Add(KeyValuePair<string, object?> item)
@@ -212,11 +201,11 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
 
     private List<KeyValuePair<string, object?>> GetKeyValueList()
     {
-        List<KeyValuePair<string, object?>> list = new(_originalMemberNames.Count);
-        foreach (string originalMemberName in _originalMemberNames)
+        List<KeyValuePair<string, object?>> list = new(_memberNames.Count);
+        foreach (string memberName in _memberNames)
         {
-            _ = TryGetMemberWithOriginalName(originalMemberName, out object? value);
-            list.Add(new KeyValuePair<string, object?>(originalMemberName, value));
+            _ = TryGetMember(memberName, out object? value);
+            list.Add(new KeyValuePair<string, object?>(memberName, value));
         }
         return list;
     }

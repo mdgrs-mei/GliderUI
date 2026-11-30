@@ -5,23 +5,20 @@ namespace GliderUI.Server;
 
 internal sealed class DataSourcePropertyInfo : PropertyInfo
 {
-    private readonly string _name;
-    private readonly Type _propertyType;
-
     public override PropertyAttributes Attributes { get => PropertyAttributes.None; }
     public override bool CanRead { get => true; }
     public override bool CanWrite { get => true; }
-    public override Type PropertyType { get => _propertyType; }
+    public override Type PropertyType { get; }
     public override Type? DeclaringType { get => typeof(DataSource); }
-    public override string Name { get => _name; }
+    public override string Name { get; }
     public override Type? ReflectedType { get => DeclaringType; }
 
     public DataSourcePropertyInfo(
         string name,
         Type propertyType)
     {
-        _name = name;
-        _propertyType = propertyType;
+        Name = name;
+        PropertyType = propertyType;
     }
 
     public override MethodInfo[] GetAccessors(bool nonPublic)
