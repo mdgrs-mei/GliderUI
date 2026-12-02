@@ -6,11 +6,10 @@ namespace GliderUI.Server;
 
 internal sealed class DataSourceTypeInfo : TypeInfo
 {
-    private readonly PropertyInfo[] _dynamicProperties;
+    private readonly Dictionary<string, PropertyInfo> _dynamicProperties = [];
 
     public DataSourceTypeInfo(DataSource dataSource)
     {
-        List<PropertyInfo> dynamicProperties = [];
         foreach (string memberName in dataSource.GetMemberNames())
         {
             object? member = dataSource.GetMember(memberName);
@@ -18,9 +17,8 @@ internal sealed class DataSourceTypeInfo : TypeInfo
                 memberName,
                 member?.GetType() ?? typeof(object));
 
-            dynamicProperties.Add(propertyInfo);
+            _dynamicProperties.Add(memberName, propertyInfo);
         }
-        _dynamicProperties = [.. dynamicProperties];
     }
 
     public override Assembly Assembly { get => typeof(DataSource).Assembly; }
@@ -112,7 +110,7 @@ internal sealed class DataSourceTypeInfo : TypeInfo
 
     public override PropertyInfo[] GetProperties(BindingFlags bindingAttr)
     {
-        return _dynamicProperties;
+        return [.. _dynamicProperties.Values];
     }
 
     public override object? InvokeMember(string name, BindingFlags invokeAttr, Binder? binder, object? target, object?[]? args, ParameterModifier[]? modifiers, CultureInfo? culture, string[]? namedParameters)
@@ -142,15 +140,23 @@ internal sealed class DataSourceTypeInfo : TypeInfo
 
     protected override PropertyInfo? GetPropertyImpl(string name, BindingFlags bindingAttr, Binder? binder, Type? returnType, Type[]? types, ParameterModifier[]? modifiers)
     {
-        foreach (PropertyInfo dynamicProperty in _dynamicProperties)
+        // This is called from the binding engine with a name that XAML requests (bind name).
+        // The binding engine uses the name in a PropertyInfo to handle PropertyChanged events rather than using the bind name.
+        // So, always store uppercase names to make binding case-insensitive.
+
+        string upperName = name.ToUpperInvariant();
+
+        if (_dynamicProperties.TryGetValue(upperName, out PropertyInfo? propertyInfo))
         {
-            // Make binding case-insensitive as variable names are case-insensitive in PowerShell.
-            if (dynamicProperty.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-            {
-                return dynamicProperty;
-            }
+            return propertyInfo;
         }
-        return null;
+        else
+        {
+            // Return a placeholder PropertyInfo so that we can bind it later when the property is set.
+            DataSourcePropertyInfo newPropertyInfo = new(upperName, typeof(object));
+            _dynamicProperties.Add(upperName, newPropertyInfo);
+            return newPropertyInfo;
+        }
     }
 
     protected override bool HasElementTypeImpl()
