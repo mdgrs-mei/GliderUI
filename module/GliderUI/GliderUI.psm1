@@ -29,6 +29,7 @@ $MyInvocation.MyCommand.ScriptBlock.Module.OnRemove = {
     }
 }
 
+$serverPath = $null
 if ($script:isMainRunspace) {
     $serverPath = GetServerExePath $ServerModuleRoot
     if ($null -eq $serverPath) {
