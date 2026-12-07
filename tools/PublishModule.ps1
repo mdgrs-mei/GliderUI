@@ -12,5 +12,5 @@ Publish-PSResource -Path './module/GliderUI' -ApiKey $ApiKey
 
 foreach ($rid in $script:supportedServerRids) {
     Write-Host "Publishing server $rid..."
-    Publish-PSResource -Path "./module/GliderUI.Server.$rid" -NuGetApiKey $ApiKey
+    Publish-PSResource -Path "./module/GliderUI.Server.$rid" -ApiKey $ApiKey
 }
