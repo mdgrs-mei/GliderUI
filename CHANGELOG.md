@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0] - 2026-12-07
+
+### Added
+
+- Supported delayed binding in `DataSource`
+
+### Fixed
+
+- Fixed an error when the same `EventArgs` is used in a callback before exiting the previous callback
+
 ## [0.6.0] - 2026-11-25
 
 ### Changed
