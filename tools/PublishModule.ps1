@@ -1,5 +1,5 @@
 param (
-    [String]$NuGetApiKey
+    [String]$ApiKey
 )
 
 $privateScripts = @(Get-ChildItem $PSScriptRoot/../module/GliderUI/Private/*.ps1 -Exclude _*)
@@ -8,9 +8,9 @@ foreach ($private:script in $privateScripts) {
 }
 
 Write-Host 'Publishing GliderUI...'
-Publish-Module -Path './module/GliderUI' -NuGetApiKey $NuGetApiKey
+Publish-PSResource -Path './module/GliderUI' -ApiKey $ApiKey
 
 foreach ($rid in $script:supportedServerRids) {
     Write-Host "Publishing server $rid..."
-    Publish-Module -Path "./module/GliderUI.Server.$rid" -NuGetApiKey $NuGetApiKey
+    Publish-PSResource -Path "./module/GliderUI.Server.$rid" -NuGetApiKey $ApiKey
 }
