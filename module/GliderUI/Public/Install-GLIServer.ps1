@@ -96,7 +96,7 @@ function Install-GLIServer {
             $oldServerModules | ForEach-Object {
                 $uninstallVersion = $_.Version
                 try {
-                    Uninstall-PSResource -Name $moduleName -Version $uninstallVersion -WarningAction Stop
+                    Uninstall-PSResource -Name $moduleName -Version $uninstallVersion -ErrorAction Stop
                 } catch {
                     Write-Host 'Retrying uninstall with -Scope AllUsers...'
                     Uninstall-PSResource -Name $moduleName -Version $uninstallVersion -Scope AllUsers
