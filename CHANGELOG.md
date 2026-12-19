@@ -1,6 +1,12 @@
 # Changelog
 
-## [0.7.0] - 2026-12-07
+## [0.8.0] - 2026-12-19
+
+### Changed
+
+- Hid `GliderUI.Server` in the Dock on macOS to prevent it from being stopped by a user
+
+## [0.7.2] - 2026-12-07
 
 ### Added
 
@@ -31,6 +37,7 @@
 
 ### Changed
 
+- Removed `Enable-GLIExecution` and `Remove-GLINonTargetPlatform`
 - Updated StreamJsonRpc to 2.26.150 for a vulnerability fix
 - Updated LiveCharts2 to 2.2.0
 - Updated Avalonia to 12.1.6
